@@ -107,6 +107,7 @@ public class ConflictDetectionService(ScriptExtractionService extractionService,
                 DzipPath = modDzipPath,
                 ExtractedPath = extractionService.GetModFileExtractionPath(mod.ModName, dzipName)
             });
+            conflict.ContributorModArchives.Add(file.RelativePath);
         }
 
         _conflicts[conflictKey] = conflict;
@@ -201,11 +202,11 @@ public class ConflictDetectionService(ScriptExtractionService extractionService,
             var vanillaRead = await vanillaStream.ReadAsync(vanillaBuffer.AsMemory(0, bufferSize), ctx);
             var modRead = await modStream.ReadAsync(modBuffer.AsMemory(0, bufferSize), ctx);
 
-            if (vanillaRead != modRead)
-                return true;
-
             if (vanillaRead == 0)
                 break;
+
+            if (vanillaRead != modRead)
+                return true;
 
             // Byte-by-byte comparison of the chunk; any difference means the file changed
             for (var i = 0; i < vanillaRead; i++)

@@ -200,10 +200,7 @@ public class ScriptExtractionService(ConfigService configService)
                 return true;
             }
         }
-        catch
-        {
-            // Ignore manifest read errors; leave merge as-is
-        }
+        catch { /* Ignore manifest read errors; leave merge as-is */ }
 
         return false;
     }
@@ -222,7 +219,7 @@ public class ScriptExtractionService(ConfigService configService)
 
     private class MergeManifest
     {
-        public DateTime GeneratedAt { get; set; }
-        public List<string>? Mods { get; set; }
+        public DateTime GeneratedAt { get; init; }
+        public List<string>? Mods { get; init; }
     }
 }

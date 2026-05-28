@@ -36,9 +36,13 @@ public partial class MainViewModel
                 }
             }
 
-            // Get merged dzip names for skipping during mod deployment
+            // Get merged dzip names and contributor archives for skipping during mod deployment
             var mergedDzipNames = new HashSet<string>(
                 DzipConflicts.Where(c => c.IsFullyMerged).Select(c => c.DzipName),
+                StringComparer.OrdinalIgnoreCase);
+
+            var contributorArchives = new HashSet<string>(
+                DzipConflicts.Where(c => c.IsFullyMerged).SelectMany(c => c.ContributorModArchives),
                 StringComparer.OrdinalIgnoreCase);
 
             // Check if any mod in the group is part of a merge - if so, deploy the merge
@@ -77,7 +81,7 @@ public partial class MainViewModel
                     }
                 }
 
-                await Task.Run(() => _deploymentService.DeployMod(modToDeploy, mergedDzipNames));
+                await Task.Run(() => _deploymentService.DeployMod(modToDeploy, mergedDzipNames, contributorArchives));
                 Log($"Deployed: {modToDeploy.DisplayName}");
             }
 
@@ -129,6 +133,10 @@ public partial class MainViewModel
                 DzipConflicts.Where(c => c.IsFullyMerged).Select(c => c.DzipName),
                 StringComparer.OrdinalIgnoreCase);
 
+            var contributorArchives = new HashSet<string>(
+                DzipConflicts.Where(c => c.IsFullyMerged).SelectMany(c => c.ContributorModArchives),
+                StringComparer.OrdinalIgnoreCase);
+
             await Task.Run(() => _deploymentService.DeployMergedDzips(DzipConflicts.ToList()));
             Log("Deployed merged scripts");
 
@@ -157,7 +165,7 @@ public partial class MainViewModel
                     }
                 }
 
-                await Task.Run(() => _deploymentService.DeployMod(mod, mergedDzipNames));
+                await Task.Run(() => _deploymentService.DeployMod(mod, mergedDzipNames, contributorArchives));
                 Log($"Deployed: {mod.DisplayName}");
             }
 

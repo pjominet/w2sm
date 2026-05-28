@@ -8,7 +8,7 @@ namespace W2ScriptMerger.Services;
 
 public class DeploymentService(ConfigService configService, ScriptExtractionService extractionService)
 {
-    public void DeployMod(ModArchive mod, HashSet<string> mergedDzipNames, CancellationToken ctx = default)
+    public void DeployMod(ModArchive mod, HashSet<string> mergedDzipNames, HashSet<string> contributorArchives, CancellationToken ctx = default)
     {
         var targetBasePath = GetTargetPath(mod.ModInstallLocation);
         var manifest = LoadOrCreateManifest(targetBasePath);
@@ -17,8 +17,14 @@ public class DeploymentService(ConfigService configService, ScriptExtractionServ
 
         Parallel.ForEach(mod.Files, new ParallelOptions { CancellationToken = ctx }, file =>
         {
-            if (file.Type is FileType.Dzip && mergedDzipNames.Contains(file.Name))
-                return;
+            if (file.Type is FileType.Dzip)
+            {
+                if (mergedDzipNames.Contains(file.Name))
+                    return;
+
+                if (contributorArchives.Contains(file.RelativePath))
+                    return;
+            }
 
             var relativePath = ModPathHelper.GetDeployRelativePath(file.RelativePath);
             var targetPath = Path.Combine(targetBasePath, relativePath);

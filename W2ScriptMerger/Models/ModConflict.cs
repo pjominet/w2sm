@@ -9,6 +9,7 @@ public class DzipConflict
     public string BaseExtractionPath { get; init; } = string.Empty;
     public bool IsAddedByMod { get; init; }
     public List<ModDzipSource> ModSources { get; } = [];
+    public HashSet<string> ContributorModArchives { get; } = new(StringComparer.OrdinalIgnoreCase);
     public List<ScriptFileConflict> ScriptConflicts { get; } = [];
     public bool IsFullyMerged => ScriptConflicts.Count > 0 && ScriptConflicts.All(c => c.Status is ConflictStatus.AutoResolved or ConflictStatus.ManuallyResolved);
     public bool HasUnresolvedConflicts => ScriptConflicts.Any(c => c.Status is ConflictStatus.Unresolved or ConflictStatus.NeedsManualResolution);
