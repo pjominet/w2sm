@@ -42,9 +42,9 @@ public class ConfigService
         }
     }
 
-    public string ModStagingPath => Path.Combine(RuntimeDataPath, Constants.STAGING_FOLDER);
-    public string GameScriptsPath => Path.Combine(RuntimeDataPath, Constants.GAME_SCRIPTS_FOLDER);
-    public string ModScriptsPath => Path.Combine(RuntimeDataPath, Constants.MOD_SCRIPTS_FOLDER);
+    public string ModStagingPath => Config.ModStagingPath;
+    public string GameScriptsPath => Config.GameScriptsPath;
+    public string ModScriptsPath => Config.ModScriptsPath;
 
     private static string[] RuntimeFolders =>
     [
@@ -87,7 +87,7 @@ public class ConfigService
             var myDocuments = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             return Path.Combine(myDocuments, "Witcher 2", "UserContent");
         }
-        set
+        init
         {
             Config.UserContentPath = value;
             Save();

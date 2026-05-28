@@ -6,18 +6,10 @@ public class GameFile
 {
     public string RelativePath { get; init; } = string.Empty;
     public string Name => Path.GetFileName(RelativePath);
-    public FileType Type => GetFileType(Path.GetExtension(RelativePath));
-
-    private static FileType GetFileType(string extension)
-    {
-        return extension switch
-        {
-            ".dzip" => FileType.Dzip,
-            ".xml" => FileType.Xml,
-            ".w2strings" => FileType.Strings,
-            _ => FileType.Other
-        };
-    }
+    public FileType Type => RelativePath.EndsWith(".dzip", StringComparison.OrdinalIgnoreCase) ? FileType.Dzip :
+                            RelativePath.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) ? FileType.Xml :
+                            RelativePath.EndsWith(".w2strings", StringComparison.OrdinalIgnoreCase) ? FileType.Strings :
+                            FileType.Other;
 }
 
 public enum FileType
