@@ -9,15 +9,13 @@ namespace W2ScriptMerger.Tests;
 
 public class ArchiveServiceTests : IDisposable
 {
-    private readonly string _testDataPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestData");
-    private readonly TestArtifactScope _scope;
+    private readonly TestArtifactScope _scope = TestArtifactScope.Create(nameof(ArchiveServiceTests));
     private readonly ArchiveService _archiveService;
+    private readonly string _testDataPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestData");
 
     public ArchiveServiceTests()
     {
-        _scope = TestArtifactScope.Create(nameof(ArchiveServiceTests));
         var runtimePath = _scope.CreateSubdirectory("runtime");
-
         var options = new JsonSerializerOptions { WriteIndented = true };
         var configService = new ConfigService(options)
         {

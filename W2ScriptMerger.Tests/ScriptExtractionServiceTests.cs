@@ -1,5 +1,4 @@
-﻿using System.IO;
-using System.Text;
+using System.IO;
 using System.Text.Json;
 using W2ScriptMerger.Models;
 using W2ScriptMerger.Services;
@@ -7,15 +6,15 @@ using W2ScriptMerger.Tests.Infrastructure;
 
 namespace W2ScriptMerger.Tests;
 
-public class ExtractionServiceTests : IDisposable
+public class ScriptExtractionServiceTests : IDisposable
 {
-    private readonly TestArtifactScope _scope = TestArtifactScope.Create(nameof(ExtractionServiceTests));
+    private readonly TestArtifactScope _scope = TestArtifactScope.Create(nameof(ScriptExtractionServiceTests));
     private readonly ScriptExtractionService _extractionService;
     private readonly string _gameScriptsPath;
     private readonly string _mergedScriptsPath;
     private readonly string _modScriptsPath;
 
-    public ExtractionServiceTests()
+    public ScriptExtractionServiceTests()
     {
         var runtimePath = _scope.CreateSubdirectory("runtime");
         var options = new JsonSerializerOptions { WriteIndented = true };
@@ -43,7 +42,7 @@ public class ExtractionServiceTests : IDisposable
         File.WriteAllText(Path.Combine(vanillaDir, "vanilla_only.ws"), "vanilla content");
         File.WriteAllText(Path.Combine(vanillaDir, "conflict.ws"), "vanilla conflict content");
 
-        // 2. Setup Mod1 (contains a new file and a conflict)
+        // 2. Set up Mod1 (contains a new file and a conflict)
         var mod1Name = "Mod1";
         var mod1Dir = Path.Combine(_modScriptsPath, mod1Name, dzipName);
         Directory.CreateDirectory(mod1Dir);
