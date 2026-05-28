@@ -1,5 +1,5 @@
+using System.Buffers;
 using System.IO;
-using System.IO.Compression;
 using System.Text;
 using W2ScriptMerger.Extensions;
 using W2ScriptMerger.Models;
@@ -146,34 +146,49 @@ public static class DzipService
         var output = new byte[entry.ExpectedUncompressedSize];
         var outputPosition = 0;
         var remaining = entry.ExpectedUncompressedSize;
-        var uncompressedBlock = new byte[blockSize];
 
-        for (var i = 0; i < blockCount; i++)
+        var pool = ArrayPool<byte>.Shared;
+        var uncompressedBlock = pool.Rent(blockSize);
+        try
         {
-            var blockCompressedSizeWithHeader = (int)(offsets[i + 1] - offsets[i]);
-            stream.Seek(offsets[i], SeekOrigin.Begin);
-
-            var isCompressed = reader.ReadByte();
-            var dataSize = blockCompressedSizeWithHeader - 1;
-
-            var data = new byte[dataSize];
-            stream.ReadExactly(data, 0, dataSize);
-
-            if (isCompressed == 1)
+            for (var i = 0; i < blockCount; i++)
             {
-                var decompressedSize = Lzf.Decompress(data, uncompressedBlock);
-                var bytesToCopy = (int)Math.Min(remaining, decompressedSize);
-                Array.Copy(uncompressedBlock, 0, output, outputPosition, bytesToCopy);
-                outputPosition += bytesToCopy;
-                remaining -= bytesToCopy;
+                var blockCompressedSizeWithHeader = (int)(offsets[i + 1] - offsets[i]);
+                stream.Seek(offsets[i], SeekOrigin.Begin);
+
+                var isCompressed = reader.ReadByte();
+                var dataSize = blockCompressedSizeWithHeader - 1;
+
+                var data = pool.Rent(dataSize);
+                try
+                {
+                    stream.ReadExactly(data, 0, dataSize);
+
+                    if (isCompressed == 1)
+                    {
+                        var decompressedSize = Lzf.Decompress(data, uncompressedBlock, dataSize, blockSize);
+                        var bytesToCopy = (int)Math.Min(remaining, decompressedSize);
+                        Array.Copy(uncompressedBlock, 0, output, outputPosition, bytesToCopy);
+                        outputPosition += bytesToCopy;
+                        remaining -= bytesToCopy;
+                    }
+                    else
+                    {
+                        var bytesToCopy = (int)Math.Min(remaining, dataSize);
+                        Array.Copy(data, 0, output, outputPosition, bytesToCopy);
+                        outputPosition += bytesToCopy;
+                        remaining -= bytesToCopy;
+                    }
+                }
+                finally
+                {
+                    pool.Return(data);
+                }
             }
-            else
-            {
-                var bytesToCopy = (int)Math.Min(remaining, dataSize);
-                Array.Copy(data, 0, output, outputPosition, bytesToCopy);
-                outputPosition += bytesToCopy;
-                remaining -= bytesToCopy;
-            }
+        }
+        finally
+        {
+            pool.Return(uncompressedBlock);
         }
 
         return output;

@@ -10,16 +10,18 @@ internal static class Lzf
     /// </summary>
     /// <param name="input">Reference to the data to decompress</param>
     /// <param name="output">Reference to a buffer which will contain the decompressed data</param>
+    /// <param name="inputLength">Length of the input data to process</param>
+    /// <param name="outputLength">Maximum length of the output buffer</param>
     /// <returns>The size of the decompressed archive in the output buffer</returns>
-    internal static int Decompress(byte[] input, byte[] output)
+    internal static int Decompress(byte[] input, byte[] output, int? inputLength = null, int? outputLength = null)
     {
         var inputPosition = 0;
         var outputPosition = 0;
 
-        var inputLength = input.Length;
-        var outputLength = output.Length;
+        var actualInputLength = inputLength ?? input.Length;
+        var actualOutputLength = outputLength ?? output.Length;
 
-        while (inputPosition < inputLength)
+        while (inputPosition < actualInputLength)
         {
             uint controlByte = input[inputPosition++];
 
@@ -27,7 +29,7 @@ internal static class Lzf
             {
                 var copyLength = (int)(controlByte + 1);
 
-                if (outputPosition + copyLength > outputLength)
+                if (outputPosition + copyLength > actualOutputLength)
                 {
                     throw new InvalidOperationException();
                 }
@@ -48,7 +50,7 @@ internal static class Lzf
 
                 backOffset |= input[inputPosition++];
 
-                if (outputPosition + matchLength > outputLength)
+                if (outputPosition + matchLength > actualOutputLength)
                     throw new InvalidOperationException();
 
                 backOffset = outputPosition - 1 - backOffset;
